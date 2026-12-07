@@ -8,7 +8,7 @@ browser running in fullscreen kiosk mode.
 ## Install
 
 ```
-pip install git+https://github.com/f-klubben/kiosk
+pip install django-kiosk
 ```
 
 Or, from a checkout while developing:
@@ -43,3 +43,7 @@ admin.
 
 `tests/settings.py` is a minimal project holding the app, so the suite runs
 without a surrounding site.
+
+## Releasing
+
+Published from the `release` branch; see [RELEASING.md](RELEASING.md).
