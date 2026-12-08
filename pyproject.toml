@@ -14,6 +14,18 @@ maintainers = [
     { name = "F-Klubben", email = "fit@fklub.dk" }
 ]
 
+authors = [
+    { name = "Troels Krøgh" },
+    { name = "Jesper Jensen" },
+    { name = "Mathias Jakobsen" },
+    { name = "ScumbagDog" },
+    { name = "Asger Weirsøe" },
+    { name = "Falke Carlsen" },
+    { name = "Frederik Mathiesen" },
+    { name = "Kresten Laust" },
+    { name = "Patrick Reiffenstein" },
+]
+
 requires-python = ">=3.11"
 dependencies = [
     "django>=4.1",
