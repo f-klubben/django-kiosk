@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import KioskItem, KioskSession
+from .models import KioskCommand, KioskItem, KioskSession
 
 
 def set_active_kiosk_item(modeladmin, request, queryset):
@@ -26,10 +26,18 @@ class KioskItemAdmin(admin.ModelAdmin):
     actions = [set_active_kiosk_item, set_inactive_kiosk_item]
 
 
+class KioskCommandInline(admin.TabularInline):
+    model = KioskCommand
+    extra = 0
+    fields = ('kind', 'url', 'duration', 'created_at')
+    readonly_fields = ('created_at',)
+
+
 class KioskSessionAdmin(admin.ModelAdmin):
     list_display = ('name', 'ip', 'user_agent', 'last_seen', 'created_at')
     search_fields = ('name', 'ip')
     readonly_fields = ('token', 'ip', 'user_agent', 'created_at', 'last_seen')
+    inlines = [KioskCommandInline]
 
 
 admin.site.register(KioskItem, KioskItemAdmin)

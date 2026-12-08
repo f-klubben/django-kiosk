@@ -33,6 +33,22 @@ class KioskSession(models.Model):
         return self.name or f'Anonym {self.token[:8]}'
 
 
+class KioskCommand(models.Model):
+    SKIP = 'skip'
+    OVERLAY = 'overlay'
+    RELOAD = 'reload'
+    KINDS = [(SKIP, 'Spring til næste'), (OVERLAY, 'Vis oven på'), (RELOAD, 'Genindlæs')]
+
+    session = models.ForeignKey(KioskSession, on_delete=models.CASCADE, related_name='commands')
+    kind = models.CharField(max_length=20, choices=KINDS, verbose_name='Handling')
+    url = models.URLField(blank=True)
+    duration = models.PositiveIntegerField(default=30000, verbose_name='Varighed (ms)')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.get_kind_display()} ({self.session})'
+
+
 class KioskItem(models.Model):
     name = models.CharField(max_length=100, blank=True, null=True, unique=False)
     notes = models.CharField(max_length=2000, blank=True, null=True)

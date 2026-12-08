@@ -115,3 +115,15 @@ def find_next_media_real(request, item_id):
         "duration": next_item.duration,
     }
     return add_session_cookie(HttpResponse(json.dumps(response_data), content_type="application/json"), session)
+
+
+def sync(request):
+    """Hand out the commands the admin has queued for this screen, then drop them."""
+    session = get_kiosk_session(request)
+    commands = [
+        {'kind': command.kind, 'url': command.url, 'duration': command.duration} for command in session.commands.all()
+    ]
+    session.commands.all().delete()
+
+    response = HttpResponse(json.dumps({'commands': commands}), content_type="application/json")
+    return add_session_cookie(response, session)

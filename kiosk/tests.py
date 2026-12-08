@@ -2,7 +2,7 @@
 
 from django.test import TestCase, Client
 
-from .models import KioskItem, KioskSession
+from .models import KioskCommand, KioskItem, KioskSession
 
 
 class KioskTests(TestCase):
@@ -49,3 +49,19 @@ class SessionTests(TestCase):
 
         response = self.client.get('/kiosk/next_real/%s/' % self.public.id)
         self.assertEqual(self.private.id, response.json()['id'])
+
+    def test_commands_are_delivered_once(self):
+        canteen = self.named_client()
+        KioskCommand.objects.create(session=KioskSession.objects.get(), kind=KioskCommand.SKIP)
+
+        self.assertEqual(
+            [{'kind': 'skip', 'url': '', 'duration': 30000}], canteen.get('/kiosk/sync').json()['commands']
+        )
+        self.assertEqual([], canteen.get('/kiosk/sync').json()['commands'])
+
+    def test_commands_are_per_screen(self):
+        canteen = self.named_client()
+        KioskCommand.objects.create(session=KioskSession.objects.get(), kind=KioskCommand.RELOAD)
+
+        self.assertEqual(0, len(self.client.get('/kiosk/sync').json()['commands']))
+        self.assertEqual(1, len(canteen.get('/kiosk/sync').json()['commands']))

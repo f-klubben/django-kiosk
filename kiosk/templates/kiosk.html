@@ -14,12 +14,68 @@
 <body>
     <div class="dummy front"></div>
     <div class="dummy"></div>
+    <div id="overlay"></div>
 
     <script>
     var queue = [].slice.call(document.querySelectorAll(".dummy"));
     var front = queue.shift();
     var this_id = -1;
     var currentDuration = 10000;
+    var timer = null;
+    var overlayTimer = null;
+
+    function schedule(ms) {
+        clearTimeout(timer);
+        timer = setTimeout(function() {
+            timer = null;
+            updateKiosk();
+        }, ms);
+    }
+
+    function skip() {
+        if (timer === null) {
+            return;
+        }
+        clearTimeout(timer);
+        timer = null;
+        updateKiosk();
+    }
+
+    function showOverlay(url, duration) {
+        var overlay = document.getElementById("overlay");
+        if (/\.(jpg|jpeg|png)$/i.test(url)) {
+            overlay.innerHTML = '<img class="scale" src="' + url + '">';
+        } else {
+            overlay.innerHTML = '<iframe class="scale" src="' + url + '" style="border:none;"></iframe>';
+        }
+        overlay.style.display = "block";
+        clearTimeout(overlayTimer);
+        overlayTimer = setTimeout(function() {
+            overlay.style.display = "none";
+            overlay.innerHTML = "";
+        }, duration || 30000);
+    }
+
+    function runCommand(command) {
+        if (command.kind == "skip") {
+            skip();
+        } else if (command.kind == "reload") {
+            location.reload();
+        } else if (command.kind == "overlay") {
+            showOverlay(command.url, command.duration);
+        }
+    }
+
+    function sync() {
+        var xmlHttp = new XMLHttpRequest();
+        xmlHttp.onreadystatechange = function() {
+            if (xmlHttp.readyState == 4 && xmlHttp.status == 200) {
+                JSON.parse(xmlHttp.responseText).commands.forEach(runCommand);
+            }
+        };
+        xmlHttp.open("GET", "/kiosk/sync", true);
+        xmlHttp.send(null);
+    }
 
     function swap(tag) {
         //Flip in the DOM
@@ -83,11 +139,13 @@
         swap();
 
         // Set a timeout to update the kiosk again after the dynamic duration
-        setTimeout(updateKiosk, currentDuration);
+        schedule(currentDuration);
     }
 
     // Initial call to start the cycle
     updateKiosk();
+    sync();
+    setInterval(sync, 5000);
 
     </script>
 </body>
