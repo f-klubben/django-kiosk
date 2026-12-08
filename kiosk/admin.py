@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import KioskItem
+from .models import KioskItem, KioskSession
 
 
 def set_active_kiosk_item(modeladmin, request, queryset):
@@ -19,10 +19,18 @@ set_inactive_kiosk_item.short_description = "Gør valgte kiosk items inaktive"
 
 class KioskItemAdmin(admin.ModelAdmin):
     search_fields = ('name',)
+    autocomplete_fields = ('hidden_on',)
     list_display = ('active', 'name', 'notes', 'ordering', 'created_at', 'start_datetime', 'end_datetime')
     list_filter = ('active',)
     list_display_links = ('active', 'name', 'notes', 'ordering', 'created_at', 'start_datetime', 'end_datetime')
     actions = [set_active_kiosk_item, set_inactive_kiosk_item]
 
 
+class KioskSessionAdmin(admin.ModelAdmin):
+    list_display = ('name', 'ip', 'user_agent', 'last_seen', 'created_at')
+    search_fields = ('name', 'ip')
+    readonly_fields = ('token', 'ip', 'user_agent', 'created_at', 'last_seen')
+
+
 admin.site.register(KioskItem, KioskItemAdmin)
+admin.site.register(KioskSession, KioskSessionAdmin)

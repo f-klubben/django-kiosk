@@ -1,4 +1,5 @@
 import random
+import secrets
 from django.utils import timezone
 from .validators import validate_file_extension, valid_images
 from django.db import models
@@ -8,6 +9,28 @@ import os
 
 def random_ordering():
     return random.randint(1, 1000)
+
+
+def new_session_token():
+    return secrets.token_hex(16)
+
+
+class KioskSession(models.Model):
+    """One browser showing the kiosk, identified by its cookie."""
+
+    token = models.CharField(max_length=64, unique=True, default=new_session_token)
+    name = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(default=timezone.now)
+
+    def save(self, *args, **kwargs):
+        self.name = self.name or None
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name or f'Anonym {self.token[:8]}'
 
 
 class KioskItem(models.Model):
@@ -23,6 +46,9 @@ class KioskItem(models.Model):
     end_datetime = models.DateTimeField(null=True, blank=True)
     duration = models.IntegerField(
         null=False, default=10000, blank=False, validators=[MinValueValidator(1000)], verbose_name="Duration (ms)"
+    )
+    hidden_on = models.ManyToManyField(
+        KioskSession, blank=True, related_name='hidden_items', verbose_name='Skjul på skærme'
     )
 
     @property
